@@ -1,0 +1,214 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CAD 动画图鉴</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152943;background:#f5f7fb;font:16px/1.55 system-ui,sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;border-radius:8px;padding:8px 12px}button:hover,summary:hover{background:#eef3ff;color:#215bdd}header,footer,.bar,nav,.row{display:flex;align-items:center;gap:14px}header{height:72px;background:white;border-bottom:1px solid #dde5ef;padding:0 3vw;font-size:20px;font-weight:750}header span{margin-left:auto;font:14px monospace;color:#536985}main{display:grid;grid-template-columns:285px 1fr;max-width:1510px;margin:auto}aside{background:white;padding:24px 16px;height:calc(100dvh - 72px);overflow:auto;border-right:1px solid #dde5ef}#q{width:100%;background:#f6f8fc;border:1px solid #dee5ee;padding:10px 13px;border-radius:9px;margin-bottom:16px}summary{padding:12px;cursor:pointer;font-weight:650;border-radius:7px}summary small{float:right;font-weight:400;color:#61758d}details button{display:flex;width:100%;justify-content:space-between;align-items:center;padding-left:29px;text-align:left}details span{font-size:14px;color:#63758c;max-width:60%}.on,.on span{background:#e7efff;color:#1856df;font-weight:650}
+article{padding:clamp(20px,3vw,50px);min-width:0;max-width:1120px;width:100%;margin:auto}nav{color:#50647f;font-size:14px}#group{color:#215cdb;font-weight:650}h1{font-size:36px;line-height:1.25;margin:14px 0 10px}h1 span{font-weight:450;color:#586d89;font-size:.75em}p{margin:0 0 22px;color:#415672}section{border:1px solid #dce4ee;overflow:hidden;border-radius:16px;background:white;box-shadow:0 6px 20px #1a386308}figure{margin:0;position:relative;background:radial-gradient(#cdd9ed 1px,transparent 1.2px) 0 0/19px 19px,#f9fbff}#art{display:block;width:100%;height:clamp(310px,45vh,580px)}figcaption{position:absolute;left:20px;top:15px;font-size:14px;color:#58708e}footer{padding:12px 16px;border-top:1px solid #e0e7f0;font-size:14px}#play{background:#235deb;color:white;width:42px;height:40px}#seek{flex:1;min-width:40px;accent-color:#225dea}#reset{font-size:23px;padding:2px 8px}.bar{justify-content:space-between;margin-top:20px}.bar button,#menu{border:1px solid #d8e1ee;background:white;font-size:14px}.bar button:hover{border-color:#2461ef}#menu{display:none}#tip{margin-top:18px}#tip b{color:#2359d1;margin-right:14px}#pos{margin-left:auto;font-family:monospace}
+@media(max-width:800px){main{display:block}header{height:60px;font-size:17px}header span{display:none}#menu{display:block;margin-left:auto}aside{display:none;height:calc(100dvh - 60px)}aside.show{display:block}aside.show+article{display:none}footer{gap:5px;padding:10px}h1{font-size:30px}#art{height:clamp(255px,70vw,400px)}.bar{gap:5px}.bar button{padding:9px}figcaption{font-size:12px;top:9px;left:12px}}
+</style>
+<header><svg width="36" height="38" viewBox="0 0 36 38"><path fill="#235dee" d="M18 0 35 9V29L18 38 1 29V9Z"/><path stroke="white" stroke-width="2" fill="none" d="M1 9 18 19 35 9M18 19V38M10 14V24L18 29 27 24V15"/></svg>CAD 动画图鉴<span id="count"></span><button id="menu">术语目录</button></header>
+<main><aside id="side"><input type="search" id="q" placeholder="搜索中文 / English" aria-label="搜索术语"><div id="list"></div></aside>
+<article><nav>术语图鉴 / <b id="group"></b><span id="pos"></span></nav><h1 id="title"></h1><p id="desc"></p>
+<section><figure><figcaption id="stage"></figcaption><svg id="art" viewBox="0 0 640 360" role="img"></svg></figure>
+<footer><button id="play" aria-label="暂停">Ⅱ</button><button id="reset" aria-label="重播">↻</button><input type="range" min="0" max="1000" value="0" id="seek" aria-label="动画进度"><output id="time"></output><button id="speed" aria-label="播放速度">1×</button></footer></section>
+<div id="tip"></div><div class="bar"><button id="prev"></button><button id="next"></button></div></article></main>
+<script>
+const $=id=>document.getElementById(id),groups=[],data=[]
+for(let row of `#基础几何
+顶点|Vertex|几何边界上的位置。|看三条棱交汇的那个点。
+边|Edge|连接顶点的一段曲线或直线。|沿高亮线从一个顶点走到另一个。
+线框|Wire|首尾相连的一组边，可以开放或闭合。|四条边依次围成闭环。
+面|Face|由边界限定的一片平面或曲面。|顶面内部也属于这个面。
+壳|Shell|沿公共边连接的一组面。|最后一片面合上后，形成封闭外壳。
+实体|Solid|由封闭边界围出的三维区域。|逐层填充，观察内部体积。
+草图|Sketch|在平面上画出几何元素，作为后续建模依据。|从第一条边开始画出矩形。
+轮廓|Profile|用于成型的截面边界。|外圈和内圈共同限定一个带孔截面。
+#成型与修饰
+拉伸|Extrude|沿固定方向延伸截面，形成柱状体。|截面形状不变，板厚逐渐增加。
+旋转成型|Revolve|让平面轮廓绕轴转动，形成回转体。|看侧面轮廓绕竖轴转出瓶身。
+扫掠|Sweep|让截面沿指定路径移动。|圆形截面沿弯曲路径扫出管道。
+放样|Loft|在多个截面之间生成连续过渡。|底部大圆逐渐过渡到顶部小圆。
+圆角|Fillet|用与相邻面相切的曲面替换尖锐棱边，让转角变圆。|看台面前沿的橙色截面。半径 R 越大，圆弧延伸得越远。
+倒角|Chamfer|沿棱边切出平坦斜面。|同样处理台面前沿，截面是一条直线。
+抽壳|Shell|移除指定面，向内或向外偏移其余面，得到薄壁结构。|去掉顶面，保留底部和四周的壁厚。
+偏移|Offset|沿法线方向生成等距轮廓。|门板边框的四条边同时向内移动。
+拔模|Draft|让侧面相对拔模方向倾斜一定角度。|底面固定，顶面变窄。
+加厚|Thicken|给曲面增加厚度，形成实体。|弧形饰板沿半径方向增厚。
+打孔|Hole|按位置和尺寸在实体上去除材料。|剖面中钻头从上向下打通板件。
+加强筋|Rib|在相邻结构间添加薄壁支撑。|观察直角支架中间新增的三角板。
+#布尔与分割
+并集|Union / Fuse|合并两个实体占据的区域。|重叠处只计算一次。
+差集|Cut / Difference|从 A 中去掉与 B 重叠的区域。|右侧圆形刀具在左侧板件上切出缺口。
+交集|Intersection / Common|只保留两者共有的区域。|观察中间的透镜形区域。
+分割|Split|沿分割边界将对象拆成独立部分。|切开后两部分都保留。
+#变换与阵列
+平移|Translate|所有点沿同一向量移动。|方向和尺寸保持不变。
+旋转|Rotate|让对象绕指定中心或轴转动。|注意偏心旋转时中心点的位置。
+缩放|Scale|相对基点按比例改变尺寸。|长宽同比例增长。
+镜像|Mirror|关于轴线或平面生成对称形状。|对比两侧缺口的朝向。
+阵列|Pattern|按规则重复一个特征或对象。|一个孔位扩展成多行多列。
+线性阵列|Linear Pattern|沿直线按间距复制。|格栅条之间保持相同距离。
+环形阵列|Circular Pattern|绕中心按角度复制。|八个孔位等角度分布。
+路径阵列|Path Pattern|沿指定曲线复制对象。|每个构件随路径切线转向。
+对齐|Align|使对象的边或中心落到共同基准上。|三个板件的左边缘对齐。
+#草图约束
+重合|Coincident|让两点处于同一位置。|两条线段的端点合并。
+平行|Parallel|使两条直线的方向平行。|两线之间的距离变得处处相同。
+垂直|Perpendicular|让两条线成直角。|夹角收敛到 90°。
+相切|Tangent|两条曲线在接触点具有共同切线。|圆靠近直线，刚好接触。
+同心|Concentric|让两个圆共享圆心。|半径不同，圆心重合。
+对称|Symmetric|让两点关于基准线互为镜像。|两点到中线等距，连线垂直于中线。
+相等|Equal|让同类几何量相等。|两条线段变为等长。
+水平|Horizontal|使线段两端的纵坐标相同。|右端落到水平基准上。
+竖直|Vertical|使线段两端的横坐标相同。|上端移动到下端正上方。
+距离|Distance|用尺寸控制两点间距。|读数跟随两点间距改变。
+角度|Angle|用尺寸控制两方向的夹角。|以水平线为起点测量。
+半径|Radius|控制圆心到圆周的距离。|尺寸线只跨半个圆。
+直径|Diameter|控制通过圆心的弦长。|相同的圆，直径等于半径的两倍。
+固定|Fix|锁定几何元素的位置和形状。|其余顶点移动时，锁定的点保持不动。
+#几何表示与算法
+边界表示|B-Rep|用面、边、顶点及其连接关系描述实体的边界。|从顶点到边，再到完整的面。
+构造实体几何|CSG|用基本体和布尔运算表达复杂形体。|矩形加上圆头，再减去小圆孔。这里展示截面。
+网格|Mesh|用相连的多边形近似物体表面。|三角形逐片拼成起伏的表面。
+贝塞尔曲线|Bézier|通过控制点和逐级线性插值构造曲线。|看辅助线的交替收缩，最后一个点描出曲线。
+B 样条|B-Spline|通过分段多项式和控制点构造曲线。|观察曲线中段，单个控制点只影响局部。
+非均匀有理 B 样条|NURBS|用节点、控制点和权重定义有理样条。|增大中间控制点的权重，曲线向它靠近。
+细分曲面|Subdivision|反复细分并调整控制网格，得到平滑表面。|用截面切角演示轮廓如何趋于平滑。
+曲面离散化|Tessellation|将连续曲面转换成小平面，便于显示。|观察圆柱截面，边数越多越接近圆。
+拓扑|Topology|描述元素之间如何连接。|四边形变形时，顶点的邻接关系保持不变。
+特征树|Feature Tree|按依赖关系记录建模步骤。|从草图到拉伸，再到圆角，逐步重建板件。`.split('\n'))if(row[0]=='#')groups.push(row.slice(1));else data.push([...row.split('|'),groups.length-1])
+
+const A='#ee7125',B='#225bcd',L='#a6c7ff',F='#dceaff',D='#59759f',W='#fafcff',P=Math.PI,{sin,cos,min,max,round,floor}=Math
+function draw(i,v){
+let t=min(1,max(0,(v-.06)/.74));t=t*t*(3-2*t)
+let s='<defs><linearGradient id="roll" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="#deedff"/><stop offset=".46" stop-color="#9ec5ff"/><stop offset="1" stop-color="#598feb"/></linearGradient></defs>'
+const el=(tag,a,f='none',c=B,w=2,more='')=>s+='<'+tag+' '+a+' fill="'+f+'" stroke="'+c+'" stroke-width="'+w+'" '+more+'/>',
+path=(d,f,c,w,m)=>el('path','d="'+d+'"',f,c,w,m),
+poly=(a,f,c,w,m)=>path('M'+a.join(' L')+'Z',f,c,w,m),
+line=(a,b,c=B,w=2,d=false)=>path('M'+a+'L'+b,'none',c,w,d?'stroke-dasharray="6 6"':''),
+circle=(x,y,r,f=F,c=B,w=2)=>el('circle','cx="'+x+'" cy="'+y+'" r="'+r+'"',f,c,w),
+dot=(a,c=A,r=6)=>circle(...a,r,c,'white',1.6),
+box=(x,y,w,h,f=F,c=B)=>el('rect','x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2"',f,c),
+label=(x,y,z,c=D)=>s+='<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" font-size="18" font-weight="600">'+z+'</text>',
+arr=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)),
+mix=(a,b,u=t)=>a.map((x,j)=>x+(b[j]-x)*u),
+ring=(r,a,x=320,y=180)=>[x+r*cos(a),y+r*sin(a)],
+guide=(a,b)=>line(a,b,D,1.6,true),
+seg=(a,b)=>{line(a,b,A,4);dot(a);dot(b)},
+trace=(p,u=t)=>{let k=u*(p.length-1),j=floor(k),q=p.slice(0,j+1);if(j+1<p.length)q.push(mix(p[j],p[j+1],k-j));path('M'+q.join(' L'),'none',A,4);dot(q.at(-1))},
+oval=(x,y,r,f=F)=>el('ellipse','cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+r*.31+'"',f),
+block=(h=133,r=0,ch=false,k=0)=>{
+let y=290-h,x=395-r,b=y+r,p=[[122,y],[395,y],[525,y-80],[252,y-80]]
+poly([[122,y],[x,y],[x+130,y-80],p[3]],F)
+poly([[395,b],[525,b-80],[525,210],[395,290]],'#5389e4')
+let corner=ch?'L':'A'+r+' '+r+' 0 0 1 ',back=ch?'L':'A'+r+' '+r+' 0 0 0 '
+path('M122 '+y+'H'+x+(r?corner+'395 '+b:'')+'V290H122Z',L)
+if(r){path('M'+x+' '+y+corner+'395 '+b+'l130 -80'+back+(x+130)+' '+(y-80)+'Z',ch?'#729deb':'url(#roll)')
+path('M'+x+' '+y+corner+'395 '+b,'none',A,5)
+guide([x,y],[395,y]);guide([395,y],[395,b])
+if(!ch){line([x,b],[x+.707*r,b-.707*r],A);dot([x,b]);label(x-46,b+7,'R '+round(r/4), '#9d410d')}
+else label(x-36,b,'45°','#9d410d')}
+if(k)poly(p,'rgba(255,158,60,'+t+')',A)
+return p}
+let C=[320,180],rect=[[155,85],[485,85],[485,275],[155,275]],a=[170,250],b=[470,250],u=1-t
+switch(i){
+case 0:case 1:case 2:case 3:case 47:{
+let p=block(115,0,false,i===3);p.push(p[0])
+if(!i)dot(p[1],A,5+10*t)
+if(i===1)trace(p.slice(0,2))
+if(i===2)trace(p)
+if(i===47){p.forEach(x=>dot(x));trace(p,min(1,1.6*t));if(t>.66)poly(p,'#ffcc8d',A)}
+break}
+case 4:block();poly([[122,157-64*u],[395,157-64*u],[525,77-64*u],[252,77-64*u]],'#ffc68c',A);break
+case 5:case 8:block(1+145*t);if(i===5)for(let j=1;j<12*t;j++)path('M122 '+(290-j*12)+'h273l130 -80','none',B,1);break
+case 6:poly(rect,'none',L);trace([...rect,rect[0]]);break
+case 7:case 15:box(155,85,330,190);{let d=8+52*t;box(155+d,85+d,330-2*d,190-2*d,i===7?W:'none',A);if(i===7)label(320,187,'内孔')}break
+case 9:case 11:{
+let rev=i===9,rad=z=>rev?48+62*sin(z*P*.88)**3:65+60*z,pt=(z,j)=>[320+rad(z)*cos(j),80+z*193+rad(z)*.28*sin(j)]
+guide([320,30],[320,330]);if(!rev){oval(320,80,65,'none');oval(320,273,125)}
+let n=28;for(let j=0;j<n;j++){let l=j/n,h=(j+1)/n;if(!rev&&h<1-t)continue
+let m=rev?max(1,round(36*t)):52
+for(let k=0;k<m;k++){let f=(rev?P:0)+k*2*P/m*(rev?t:1),g=(rev?P:0)+(k+1)*2*P/m*(rev?t:1);if(!rev&&f>P)continue
+poly([pt(l,f),pt(l,g),pt(h,g),pt(h,f)],'hsl(217 82% '+(65+23*sin(f+.65))+'%)',B,.35)}}
+if(rev)path('M'+arr(61,j=>pt(j/60,P+t*2*P)).join(' L'),'none',A,4)
+else oval(320,273-193*t,rad(1-t),'#ffdda8')
+break}
+case 10:case 31:{let pts=arr(121,j=>[110+j*3.5,180+80*cos(j*P/60)]),d='M'+pts.join(' L');path(d,'none',D,2,'stroke-dasharray="7 6"')
+if(i===10){let q=pts.slice(0,1+floor(120*t));for(let [r,c] of [[50,B],[46,L],[24,'#bbdaff']])path('M'+q.join(' L'),'none',c,r,'stroke-linecap="round"');circle(...q.at(-1),23,'#ffe2b7',A)}
+else for(let j=0;j<=10*t;j++){let [x,y]=pts[12*j];s+='<g transform="translate('+x+' '+y+') rotate('+Math.atan(-1.197*sin(j*P/5))*180/P+')">';box(-10,-25,20,50,L);s+='</g>'}break}
+case 12:case 13:block(138,8+92*t,i===13);break
+case 14:case 18:{let h=(i===14?160:190)*t,w=i===14?144:35
+path('M150 85H'+(320-w)+'v'+h+'h'+2*w+'V85H490V275H150Z',L)
+if(i===18)box(288,h-40,64,121,'#ffcc91',A);else line([176,85+h],[464,85+h],A,4);break}
+case 16:poly([[160+65*t,75],[480-65*t,75],[480,275],[160,275]],L);guide([160,75],[160,275]);guide([480,75],[480,275]);break
+case 17:{let r=180+55*t;poly([...arr(81,j=>ring(r,3.8+j*.023,320,320)),...arr(81,j=>ring(180,3.8+(80-j)*.023,320,320))],L);break}
+case 19:path('M165 60h30v200h290v30H165Z',L);poly([[195,260],[195+220*t,260],[195,260-175*t]],'#ffce9e',A);break
+case 20:case 21:case 22:{let x=490-105*t;circle(255,180,108,F);circle(x,180,108,'#ffbd7366',A)
+s+='<defs><clipPath id="cut"><circle cx="'+x+'" cy="180" r="108"/></clipPath><mask id="sub"><rect width="640" height="360" fill="white"/><circle cx="'+x+'" cy="180" r="108" fill="black"/></mask></defs><g opacity="'+min(1,t*1.6)+'">'
+if(i===20){circle(255,180,108,'#4281ec','none');circle(x,180,108,'#4281ec','none')}
+else el('circle','cx="255" cy="180" r="108"','#4281ec','none',0,i===21?'mask="url(#sub)"':'clip-path="url(#cut)"')
+s+='</g>';label(245,55,'A');label(x,55,'B',A);break}
+case 23:box(155-45*t,90,165,180);box(320+45*t,90,165,180,L);guide([320,48],[320,310]);break
+case 24:case 25:case 26:case 27:{
+let tr=['translate('+245*t+' 0)','rotate('+145*t+' 320 180)','translate(320 180) scale('+(.45+t)+') translate(-198 -180)','translate(320 0) scale('+(1-2*t)+' 1) translate(-320 0)'][i-24]
+let d='M130 105h54v95h85v55H130Z';path(d,'none',D,2,'stroke-dasharray="5 5"');if(i===27)guide([320,40],[320,320]);path(d,L,B,2,'transform="'+tr+'"');if(i===25)dot(C);break}
+case 28:case 29:case 30:
+if(i===30)circle(320,180,115,'none',L)
+for(let j=0;j<=(i===28?14:7)*t;j++)if(i===28)circle(160+j%5*80,95+floor(j/5)*85,20,L);else if(i===29)box(140+j*47,75,28,210,L);else circle(...ring(115,j*P/4),21,L);break
+case 32:guide([160,40],[160,320]);[180,50,120].forEach((d,j)=>box(160+d*u,70+j*79,150+j*35,51,L));break
+
+case 33:seg(a,C);seg([320+94*u,180-85*u],[500,240]);break
+case 34:case 39:line(a,b,B,4);seg([170,105],[470-(i===39?175*u:0),105+(i===34?90*u:0)]);break
+case 35:case 43:{let k=i===35?90-60*u:20+50*t
+line(a,b,B,3);seg(a,ring(190,-k*P/180,...a));trace(arr(41,j=>ring(70,-j*k*P/7200,...a)),1);label(277,215,round(k)+'°');break}
+case 36:line(a,b,B,4);circle(320,175-70*u,75);dot([320,250-70*u]);break
+case 37:circle(...C,115);dot(C);circle(320+115*u,180,50,'none',A);dot([320+115*u,180]);break
+case 38:guide([320,40],[320,320]);dot([200,180],B);dot([440+65*u,180-90*u]);guide([200,180],[440+65*u,180-90*u]);break
+case 40:guide(a,b);seg(a,[470,250-153*u]);break
+case 41:guide([320,70],[320,290]);seg([320,290],[320+140*u,70]);break
+case 42:seg([150,180],[250+240*t,180]);label(200+120*t,150,round(50+120*t)+' mm');break
+case 44:case 45:{let r=52+72*t;circle(...C,r);seg([320-(i===45?r:0),180],[320+r,180]);dot(C,B,4);label(320,151,i===44?'R '+round(r/2):'Ø '+round(r));break}
+case 46:poly([a,[300+90*t,75],[460,260-80*t]],F);dot(a);label(170,288,'固定');break
+case 48:box(150,80,230,200,L,'none');circle(380,180,100*min(1,2*t),L,'none');circle(380,180,46*max(0,2*t-1),W,'none');break
+case 49:{let pt=(x,y)=>[110+x*36+y*22,160+y*22-x*6+38*cos(x*.77+y*.5)]
+for(let j=0;j<96*t;j++){let x=floor(j/2)%8,y=floor(j/16);poly([pt(x,y),pt(x+1,y+1),pt(x+j%2,y+1-j%2)],j%2?F:L,B,1)}break}
+case 50:case 51:case 52:{
+let p=i===50?[[100,270],[170,42],[460,60],[540,265]]:i===51?[[54,250],[125,80],[210,215],[320,245-185*t],[410,220],[510,100],[605,240]]:[[110,260],[320,55],[530,260]]
+let curve=z=>{let h=1-z,w=.25+5*t
+if(i===50){let q=p;while(q.length>1)q=q.slice(1).map((b,j)=>mix(q[j],b,z));return q[0]}
+if(i===52)return C.map((_,j)=>(h*h*p[0][j]+2*w*h*z*p[1][j]+z*z*p[2][j])/(h*h+2*w*h*z+z*z))
+let k=min(4,floor(z*5)),r=z*5-k;return C.map((_,j)=>((1-r)**2*p[k][j]+(1+2*r-2*r*r)*p[k+1][j]+r*r*p[k+2][j])/2)}
+path('M'+p.join(' L'),'none',D,1.5);p.forEach(x=>dot(x,B))
+if(i===50){let q=p;while(q.length>2){q=q.slice(1).map((b,j)=>mix(q[j],b));path('M'+q.join(' L'),'none',B);q.forEach(x=>dot(x,B,4))}}
+if(i===52)label(320,35,'w = '+(.25+5*t).toFixed(2))
+trace(arr(121,j=>curve(j/120)),i===50?t:1);break}
+case 53:{let p=rect;poly(p,'none',L);for(let j=0;j<floor(5*t);j++)p=p.flatMap((a,k)=>[.25,.75].map(r=>mix(a,p[(k+1)%p.length],r)));poly(p,F);p.forEach(x=>dot(x,A,3));break}
+case 54:{let n=4+floor(36*t);circle(...C,125,'none',A);for(let j=0;j<n;j++)poly([C,ring(125,2*P*j/n),ring(125,2*P*(j+1)/n)],F,B,1.4);break}
+case 55:rect[0][0]+=128*t;rect[2][1]-=72*t;poly(rect,F);rect.forEach(([x,y],j)=>{dot([x,y]);label(x,y+(j<2?-17:30),'ABCD'[j])});break
+case 56:if(t<.33)trace([[122,290],[395,290],[525,210],[252,210],[122,290]],t*3);else block(145*min(1,(t-.33)*3),max(0,(t-.67)*210));label(320,335,['草图','草图 / 拉伸','草图 / 拉伸 / 圆角'][min(2,floor(3*t))],B);break
+}
+return s}
+let idx=12,progress=0,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,N=data.length
+$('count').textContent=groups.length+' 类  /  '+N+' 个术语'
+function directory(){
+let q=$('q').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f -]/g,'')
+$('list').innerHTML=groups.map((g,k)=>{
+let items=data.map(([cn,en,,,j],i)=>j===k&&(cn+en+g).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f -]/g,'').includes(q)?'<button data-i="'+i+'" class="'+(i===idx?'on':'')+'">'+cn+'<span>'+en+'</span></button>':'').filter(Boolean)
+return items.length?'<details '+(q||data[idx][4]===k?'open':'')+'><summary>'+g+'<small>'+items.length+'</small></summary>'+items.join('')+'</details>':''}).join('')||'没有匹配的术语'}
+function show(n){
+idx=(n+N)%N;let [cn,en,d,tip,g]=data[idx]
+$('group').textContent=groups[g];$('pos').textContent=(idx+1)+' / '+N
+$('title').innerHTML=cn+' <span>'+en+'</span>';$('desc').textContent=d;$('tip').innerHTML='<b>观察要点</b>'+tip
+$('prev').textContent='上一词 · '+data[(idx+N-1)%N][0];$('next').textContent='下一词 · '+data[(idx+1)%N][0]
+$('stage').textContent=([14,18,20,21,22,48,53,54].includes(idx)?'截面示意':'几何演示')+'  /  '+en
+$('art').setAttribute('aria-label',cn+'。'+tip);progress=playing?0:1;directory();$('side').classList.remove('show');$('menu').textContent='术语目录'
+let active=document.querySelector('.on');if(active&&active.offsetTop>$('side').clientHeight)$('side').scrollTop=active.offsetTop-250;paint()}
+function paint(){$('art').innerHTML=draw(idx,progress);$('time').textContent=(progress*5).toFixed(1)+' / 5s';$('seek').value=progress*1000;$('play').textContent=playing?'Ⅱ':'▶';$('play').setAttribute('aria-label',playing?'暂停':'播放')}
+$('q').oninput=directory;$('list').onclick=e=>{let b=e.target.closest('button');if(b)show(+b.dataset.i)}
+$('menu').onclick=()=>{$('menu').textContent=$('side').classList.toggle('show')?'返回动画':'术语目录'}
+$('prev').onclick=()=>show(idx-1);$('next').onclick=()=>show(idx+1)
+$('play').onclick=()=>{playing=!playing;if(progress===1)progress=0;paint()}
+$('reset').onclick=()=>{progress=0;playing=true;paint()}
+$('seek').oninput=e=>{playing=false;progress=e.target.value/1000;paint()}
+$('speed').onclick=()=>{speed=speed===1?1.5:speed===1.5?2:speed===2?.5:1;$('speed').textContent=speed+'×'}
+function tick(now){if(now-last>=32){if(playing&&!document.hidden){progress=(progress+min(80,now-last)*speed/5000)%1;paint()}last=now}requestAnimationFrame(tick)}
+show(idx);requestAnimationFrame(tick)
+</script></html>
